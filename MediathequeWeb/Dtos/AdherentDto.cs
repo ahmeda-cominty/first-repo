@@ -7,7 +7,7 @@ public class AdherentDto
     public DateOnly DateInscription { get; set; }
 
     public List<string> Emprunts { get; set; } = [];
-    public List<Reservation> Reservations { get; set; } = [];
+    
 
     public static AdherentDto FromModel(Adherent adherent)
     {
@@ -19,8 +19,7 @@ public class AdherentDto
             Prenom = adherent.Prenom,
             Email = adherent.Email,
             DateInscription = adherent.DateInscription,
-            Emprunts = adherent.Emprunts.Select(e => e.Oeuvre.Titre).ToList(),
-            Reservations = adherent.Reservations
+            Emprunts = adherent.Emprunts.Select(e => e.Oeuvre.Titre).ToList()
 
         };
     }
