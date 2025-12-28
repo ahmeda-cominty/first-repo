@@ -23,4 +23,35 @@ public class OeuvreController : ControllerBase
          .ToList();
 
     }
+
+    [HttpGet("{id}")]
+    public OeuvreDto GetOeuvre(int id)
+    {
+        var oeuvre = Db.Oeuvres.Include(o => o.Auteur).FirstOrDefault(o => o.Id == id);
+        return OeuvreDto.FromModel(oeuvre);
+    }
+
+    [HttpPost]
+    public void AjouterOeuvre(Oeuvre oeuvre)
+    {
+        Db.Oeuvres.Add(oeuvre);
+        Db.SaveChanges();
+    }
+
+    [HttpPut("{id}")]
+    public void ModifierOeuvre(int id, Oeuvre o)
+    {
+        var oeuvre = Db.Oeuvres.FirstOrDefault(o => o.Id == id);
+        oeuvre.Titre = o.Titre;
+        oeuvre.Type = o.Type;
+        Db.SaveChanges();
+    }
+
+    [HttpDelete("{id}")]
+    public void SupprimerOeuvre(int id)
+    {
+        var oeuvre = Db.Oeuvres.FirstOrDefault(o => o.Id == id);
+        Db.Oeuvres.Remove(oeuvre);
+        Db.SaveChanges();
+    }
 }
