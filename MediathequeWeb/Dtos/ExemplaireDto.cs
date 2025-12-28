@@ -2,7 +2,7 @@ public class ExemplaireDto
 {
     public int Id { get; set; }
     public string TitreOeuvre { get; set; }
-    public StatusExemplaire Status { get; set; }
+    public string Status { get; set; }
 
     public static ExemplaireDto FromModel(Exemplaire exemplaire)
     {
@@ -10,7 +10,7 @@ public class ExemplaireDto
         {
             Id =  exemplaire.Id,
             TitreOeuvre = exemplaire.Oeuvre.Titre,
-            Status = exemplaire.Status
+            Status = exemplaire.Status.ToString()
         };
     }
 }
