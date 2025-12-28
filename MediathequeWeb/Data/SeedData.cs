@@ -65,7 +65,7 @@ public static class SeedData
         db.SaveChanges();
 
         
-        var emprunt = new Emprunt
+        adherent2.Emprunts.Add(new Emprunt
         {
             ExemplaireId = exemplaire1.Id,
             OeuvreId = oeuvre1.Id,
@@ -73,20 +73,18 @@ public static class SeedData
             DateEmprunt = DateOnly.FromDateTime(DateTime.Now.AddDays(-10)),
             DateRetourPrevue = DateOnly.FromDateTime(DateTime.Now.AddDays(11)),
             DateRetourReelle = null
-        };
-
-        db.Emprunts.Add(emprunt);
+        });
         db.SaveChanges();
 
-        var reservation = new Reservation
+        adherent1.Reservations.Add(new Reservation
         {
             AdherentId = adherent1.Id,
             OeuvreId = oeuvre1.Id,
             DateReservation = DateOnly.FromDateTime(DateTime.Now),
             Status = StatusReservation.Active
-        };
-
-        db.Reservations.Add(reservation);
+        });
         db.SaveChanges();
+
+        
     }
 }
