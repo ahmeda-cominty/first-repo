@@ -38,6 +38,12 @@ public class OeuvreController : ControllerBase
         return Db.Exemplaires.Include(e => e.Oeuvre).Where(e => e.OeuvreId == oeuvre.Id).Select(e => ExemplaireDto.FromModel(e)).ToList();
     }
 
+    [HttpGet("{id}/reservation")]
+    public List<ReservationDto> GetReservations(int id)
+    {
+        return Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.OeuvreId == id).Select(r => ReservationDto.FromModel(r)).ToList();
+    }
+
     [HttpPost]
     public void AjouterOeuvre(Oeuvre oeuvre)
     {

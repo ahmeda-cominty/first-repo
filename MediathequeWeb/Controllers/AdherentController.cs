@@ -29,6 +29,12 @@ public class AdherentController : ControllerBase
         return AdherentDto.FromModel(adherent);
     }
 
+    [HttpGet("{id}/reservation")]
+    public List<ReservationDto> GetReservations(int id)
+    {
+        return Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).Select(r => ReservationDto.FromModel(r)).ToList();
+    }
+
     [HttpPost]
     public void AjouterAdherent(Adherent adherent)
     {
