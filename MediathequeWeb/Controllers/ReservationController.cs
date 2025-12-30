@@ -16,29 +16,27 @@ public class ReservationController : ControllerBase
     }
 
     [HttpGet]
-    public List<ReservationDto> GetReservations()
+    public ActionResult<List<ReservationDto>> GetReservations()
     {
-        return Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Select(r => ReservationDto.FromModel(r)).ToList();
+        return Ok(Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Select(r => ReservationDto.FromModel(r)).ToList());
     }
 
     [HttpPost]
-    public void AjouterReservation(int adherentId, int oeuvreId)
+    public ActionResult<Reservation> AjouterReservation(int adherentId, int oeuvreId)
     {
         var adherent = Db.Adherents.Include(a => a.Reservations).FirstOrDefault(a => a.Id == adherentId);
         var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == oeuvreId);
 
         if (adherent == null || oeuvre == null)
-            return;
-        foreach (var exemplaire in oeuvre.Exemplaires)
-        {
-            if (exemplaire.Status == StatusExemplaire.Disponible)
-                return;
-        }
-        foreach (var r in adherent.Reservations)
-        {
-            if (r.AdherentId == oeuvreId)
-                return;
-        }
+            return NotFound();
+        
+        var exemplaire = oeuvre.Exemplaires.FirstOrDefault(e => e.Status != StatusExemplaire.Disponible);
+        if (exemplaire == null)
+            return NotFound();
+
+        var r = adherent.Reservations.FirstOrDefault(r => r.OeuvreId == oeuvreId);
+        if (r != null)
+            return NotFound();
 
         var reservation = new Reservation
         {
@@ -49,14 +47,19 @@ public class ReservationController : ControllerBase
         };
         adherent.Reservations.Add(reservation);
         Db.SaveChanges();
+        return Ok(ReservationDto.FromModel(reservation));
 
     }
 
     [HttpDelete("{id}")]
-    public void SupprimerReservation(int id)
+    public ActionResult<Reservation> SupprimerReservation(int id)
     {
         var reservation = Db.Reservations.FirstOrDefault(r => r.Id == id);
+        if (reservation == null)
+            return NotFound();
+
         Db.Reservations.Remove(reservation);
         Db.SaveChanges();
+        return NoContent();
     }
 }

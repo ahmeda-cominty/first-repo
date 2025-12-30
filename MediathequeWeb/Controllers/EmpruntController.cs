@@ -15,32 +15,37 @@ public class EmpruntController : ControllerBase
     }
 
     [HttpGet]
-    public List<EmpruntDto> GetEmprunts()
+    public ActionResult<List<EmpruntDto>> GetEmprunts()
     {
-        return Db.Emprunts.Include(e => e.Adherent).Include(e => e.Exemplaire).Include(e => e.Oeuvre).Select(e => EmpruntDto.FromModel(e)).ToList();
+        return Ok(Db.Emprunts.Include(e => e.Adherent).Include(e => e.Exemplaire).Include(e => e.Oeuvre).Select(e => EmpruntDto.FromModel(e)).ToList());
     }
 
     [HttpGet("{id}")]
-    public EmpruntDto GetEmprunt(int id)
+    public ActionResult<EmpruntDto> GetEmprunt(int id)
     {
         var emprunt = Db.Emprunts.Include(e => e.Adherent).Include(e => e.Exemplaire).Include(e => e.Oeuvre).FirstOrDefault(e => e.Id == id);
-        return EmpruntDto.FromModel(emprunt);
+        if (emprunt == null)
+            return NotFound();
+
+        return Ok(EmpruntDto.FromModel(emprunt));
     }
 
     [HttpPost]
-    public void AjouterEmprunt(int adherentId, int oeuvreId)
+    public ActionResult<Emprunt> AjouterEmprunt(int adherentId, int oeuvreId)
     {
         var adherent = Db.Adherents.Include(a => a.Reservations).FirstOrDefault(a => a.Id == adherentId);
         var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == oeuvreId);
 
         if (adherent == null || oeuvre == null)
-            return;
+            return NotFound();
+        if (adherent.Emprunts.Count() >= 10)
+            return NotFound();
 
-        foreach (var exemplaire in oeuvre.Exemplaires)
-        {
-            if (exemplaire.Status == StatusExemplaire.Disponible)
-            {
-                var emprunt = new Emprunt
+        var exemplaire = oeuvre.Exemplaires.FirstOrDefault(e => e.Status == StatusExemplaire.Disponible);
+        if (exemplaire == null)
+            return NotFound();
+
+        var emprunt = new Emprunt
                 {
                     AdherentId = adherentId,
                     OeuvreId = oeuvreId,
@@ -50,42 +55,49 @@ public class EmpruntController : ControllerBase
                     DateRetourReelle = null
 
                 };
+        exemplaire.Status = StatusExemplaire.Emprunte;
 
-                foreach (var reservation in adherent.Reservations)
-                {
-                    if (reservation.OeuvreId == oeuvreId)
-                    {
-                        reservation.Status = StatusReservation.Terminee;
-                    }
-                }
-                adherent.Emprunts.Add(emprunt);
-                Db.SaveChanges();
-                return;
-            }
-            
-        }
+        var reservation = adherent.Reservations.FirstOrDefault(r => r.OeuvreId == oeuvreId);
+        if (reservation != null)
+            reservation.Status = StatusReservation.Terminee;
 
+        adherent.Emprunts.Add(emprunt);
+        Db.SaveChanges();
+                
+        return CreatedAtAction(
+                nameof(GetEmprunt),
+                new { id = emprunt.Id },
+                EmpruntDto.FromModel(emprunt)
+                );
     }
 
     [HttpPut("{id}")]
-    public void ModifierEmprunt(int id, DateOnly dateRetourRelle)
+    public ActionResult<Emprunt> ModifierEmprunt(int id, DateOnly dateRetourRelle)
     {
         var emprunt = Db.Emprunts.Include(e => e.Exemplaire).FirstOrDefault(e => e.Id == id);
+        if (emprunt == null)
+            return NotFound();
+
         emprunt.DateRetourReelle = dateRetourRelle;
         emprunt.Exemplaire.Status = StatusExemplaire.Disponible;
         Db.SaveChanges();
+        return Ok(EmpruntDto.FromModel(emprunt));
 
     }
 
     [HttpDelete("{id}")]
-    public void SupprimerEmprunt(int id)
+    public ActionResult<Emprunt> SupprimerEmprunt(int id)
     {
         var emprunt = Db.Emprunts.Include(e => e.Exemplaire).FirstOrDefault(e => e.Id == id);
+        if (emprunt == null)
+            return NotFound();
+
         if (emprunt.DateRetourReelle == null)
         {
             emprunt.Exemplaire.Status = StatusExemplaire.Disponible;
         }
         Db.Emprunts.Remove(emprunt);
         Db.SaveChanges();
+        return NoContent();
     }
 }

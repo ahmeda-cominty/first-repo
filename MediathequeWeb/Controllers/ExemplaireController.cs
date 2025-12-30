@@ -15,17 +15,24 @@ public class ExemplaireController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public ExemplaireDto GetExemplaire(int id)
+    public ActionResult<ExemplaireDto> GetExemplaire(int id)
     {
         var exemplaire = Db.Exemplaires.Include(e => e.Oeuvre).FirstOrDefault(e => e.Id == id);
-        return ExemplaireDto.FromModel(exemplaire);
+        if (exemplaire == null)
+            return NotFound();
+
+        return Ok(ExemplaireDto.FromModel(exemplaire));
     }
 
     [HttpDelete("{id}")]
-    public void SupprimerExemplaire(int id)
+    public ActionResult<Exemplaire> SupprimerExemplaire(int id)
     {
         var exemplaire = Db.Exemplaires.FirstOrDefault(e => e.Id == id);
+        if (exemplaire == null)
+            return NotFound();
+
         Db.Exemplaires.Remove(exemplaire);
         Db.SaveChanges();
+        return NoContent();
     }
 }

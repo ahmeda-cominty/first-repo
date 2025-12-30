@@ -15,53 +15,69 @@ public class AdherentController : ControllerBase
     }
 
     [HttpGet]
-    public List<AdherentDto> GetAdherent()
+    public ActionResult<List<AdherentDto>> GetAdherent()
     {
-        return Db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre)
-                .Select(a => AdherentDto.FromModel(a)).ToList();
+        return Ok(Db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre)
+                .Select(a => AdherentDto.FromModel(a)).ToList());
 
     }
 
     [HttpGet("{id}")]
-    public AdherentDto GetAdherent(int id)
+    public ActionResult<AdherentDto> GetAdherent(int id)
     {
         var adherent = Db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre).FirstOrDefault(a => a.Id == id);
-        return AdherentDto.FromModel(adherent);
+        if (adherent == null)
+            return NotFound();
+
+        return Ok(AdherentDto.FromModel(adherent));
     }
 
     [HttpGet("{id}/reservation")]
-    public List<ReservationDto> GetReservations(int id)
+    public ActionResult<List<ReservationDto>> GetReservations(int id)
     {
-        return Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).Select(r => ReservationDto.FromModel(r)).ToList();
+        var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
+        if (adherent == null)
+            return NotFound();
+
+        return Ok(Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).Select(r => ReservationDto.FromModel(r)).ToList());
     }
 
     [HttpPost]
-    public void AjouterAdherent(Adherent adherent)
+    public ActionResult<Adherent> AjouterAdherent(Adherent adherent)
     {
         adherent.DateInscription = DateOnly.FromDateTime(DateTime.Now);
         Db.Adherents.Add(adherent);
         Db.SaveChanges();
+        return CreatedAtAction(
+                nameof(GetAdherent),
+                new { id = adherent.Id },
+                AdherentDto.FromModel(adherent)
+                );
     }
 
     [HttpPut("{id}")]
-    public void ModifierAdherent(int id, Adherent a)
+    public ActionResult<Adherent> ModifierAdherent(int id, Adherent a)
     {
         var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
+        if (adherent == null)
+            return NotFound();
+
         adherent.Nom = a.Nom;
         adherent.Prenom = a.Prenom;
         adherent.Email = a.Email;
         Db.SaveChanges();
+        return Ok(AdherentDto.FromModel(adherent));
     }
 
     [HttpDelete("{id}")]
-    public void SupprimerAdherent(int id)
+    public ActionResult<AdherentDto> SupprimerAdherent(int id)
     {
         var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
+        if (adherent == null)
+            return NotFound();
+
         Db.Adherents.Remove(adherent);
         Db.SaveChanges();
+        return NoContent();
     }
-
-
-
-
 }
