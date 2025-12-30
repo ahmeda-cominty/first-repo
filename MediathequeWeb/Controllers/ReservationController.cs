@@ -22,8 +22,11 @@ public class ReservationController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Reservation> AjouterReservation(int adherentId, int oeuvreId)
+    public ActionResult<Reservation> AjouterReservation([FromBody] ReservationCreateDto dto)
     {
+        int adherentId = dto.AdherentId;
+        int oeuvreId = dto.OeuvreId;
+
         var adherent = Db.Adherents.Include(a => a.Reservations).FirstOrDefault(a => a.Id == adherentId);
         var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == oeuvreId);
 

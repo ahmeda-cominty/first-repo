@@ -94,7 +94,7 @@ public class OeuvreController : ControllerBase
         if (auteur == null)
             return NotFound();
        
-        var oeuvre = Db.Oeuvres.FirstOrDefault(o => o.Id == id);
+        var oeuvre = Db.Oeuvres.FirstOrDefault(oeuv => oeuv.Id == id);
         if (oeuvre == null)
             return NotFound();
 

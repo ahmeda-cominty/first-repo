@@ -31,8 +31,11 @@ public class EmpruntController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Emprunt> AjouterEmprunt(int adherentId, int oeuvreId)
+    public ActionResult<Emprunt> AjouterEmprunt([FromBody] EmpruntCreateDto dto)
     {
+        int adherentId = dto.AdherentId;
+        int oeuvreId = dto.OeuvreId;
+
         var adherent = Db.Adherents.Include(a => a.Reservations).FirstOrDefault(a => a.Id == adherentId);
         var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == oeuvreId);
 
@@ -72,8 +75,10 @@ public class EmpruntController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Emprunt> ModifierEmprunt(int id, DateOnly dateRetourRelle)
+    public ActionResult<Emprunt> ModifierEmprunt(int id, [FromBody] EmpruntRetourDto dto)
     {
+        DateOnly dateRetourRelle = dto.DateRetourReelle;
+        
         var emprunt = Db.Emprunts.Include(e => e.Exemplaire).FirstOrDefault(e => e.Id == id);
         if (emprunt == null)
             return NotFound();
