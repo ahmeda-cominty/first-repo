@@ -22,7 +22,7 @@ public class ReservationController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Reservation> AjouterReservation([FromBody] ReservationCreateDto dto)
+    public ActionResult<Reservation> AjouterReservation(ReservationCreateDto dto)
     {
         int adherentId = dto.AdherentId;
         int oeuvreId = dto.OeuvreId;

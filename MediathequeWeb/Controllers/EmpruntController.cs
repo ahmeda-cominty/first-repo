@@ -31,7 +31,7 @@ public class EmpruntController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Emprunt> AjouterEmprunt([FromBody] EmpruntCreateDto dto)
+    public ActionResult<Emprunt> AjouterEmprunt(EmpruntCreateDto dto)
     {
         int adherentId = dto.AdherentId;
         int oeuvreId = dto.OeuvreId;
@@ -75,7 +75,7 @@ public class EmpruntController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Emprunt> ModifierEmprunt(int id, [FromBody] EmpruntRetourDto dto)
+    public ActionResult<Emprunt> ModifierEmprunt(int id, EmpruntRetourDto dto)
     {
         DateOnly dateRetourRelle = dto.DateRetourReelle;
         
