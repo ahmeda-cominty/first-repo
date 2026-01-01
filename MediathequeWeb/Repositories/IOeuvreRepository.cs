@@ -7,5 +7,6 @@ public interface IOeuvreRepository
     void AddOeuvre(Oeuvre oeuvre);
     void AddExemplaire(Exemplaire exemplaire);
     void UpdateOeuvre(Oeuvre oeuvre);
-    void RemoveEmprunt(Emprunt emprunt);
+    void RemoveOeuvre(Oeuvre oeuvre);
+    void SaveChanges();
 }

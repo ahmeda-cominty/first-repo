@@ -5,4 +5,5 @@ public interface IAuteurRepository
     void AddAuteur(Auteur auteur);
     void UpdateAuteur(Auteur auteur);
     void RemoveAuteur(Auteur auteur);
+    void SaveChanges();
 }

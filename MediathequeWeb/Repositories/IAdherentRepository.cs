@@ -6,4 +6,5 @@ public interface IAdherentRepository
     void AddAdherent(Adherent adherent);
     void UpdateAdherent(Adherent adherent);
     void RemoveAdherent(Adherent adherent);
+    void SaveChanges();
 }
