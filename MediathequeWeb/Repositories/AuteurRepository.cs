@@ -24,11 +24,6 @@ public class AuteurRepository : IAuteurRepository
         _db.Auteurs.Add(auteur);
     }
 
-    public void UpdateAuteur(Auteur auteur)
-    {
-        _db.Auteurs.Update(auteur);
-    }
-
     public void RemoveAuteur(Auteur auteur)
     {
         _db.Auteurs.Remove(auteur);

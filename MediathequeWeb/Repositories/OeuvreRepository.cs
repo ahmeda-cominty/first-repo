@@ -23,6 +23,11 @@ public class OeuvreRepository : IOeuvreRepository
     {
         return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.OeuvreId == id).ToList();
     }
+
+    public Oeuvre? GetOeuvreWithExemplaires(int id)
+    {
+        return _db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == id);
+    }
     
     public Oeuvre? GetOeuvre(int id)
     {
@@ -37,11 +42,6 @@ public class OeuvreRepository : IOeuvreRepository
     public void AddExemplaire(Exemplaire exemplaire)
     {
         _db.Exemplaires.Add(exemplaire);
-    }
-    
-    public void UpdateOeuvre(Oeuvre oeuvre)
-    {
-        _db.Oeuvres.Update(oeuvre);
     }
     
     public void RemoveOeuvre(Oeuvre oeuvre)

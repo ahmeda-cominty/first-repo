@@ -24,11 +24,6 @@ public class EmpruntRepository : IEmpruntRepository
         _db.Emprunts.Add(emprunt);
     }
 
-    public void UpdateEmprunt(Emprunt emprunt)
-    {
-        _db.Emprunts.Update(emprunt);
-    }
-
     public void RemoveEmprunt(Emprunt emprunt)
     {
         _db.Emprunts.Remove(emprunt);

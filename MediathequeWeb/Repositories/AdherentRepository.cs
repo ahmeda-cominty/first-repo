@@ -14,6 +14,11 @@ public class AdherentRepository : IAdherentRepository
         return _db.Adherents.Include(a => a.Emprunts).ToList();
     }
 
+    public Adherent GetAdherentWithReservationsAndEmprunts(int id)
+    {
+        return _db.Adherents.Include(a => a.Reservations).Include(a => a.Emprunts).FirstOrDefault(a => a.Id == id);
+    }
+
     public IEnumerable<Reservation> GetReservations(int id)
     {
         return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).ToList();
@@ -27,11 +32,6 @@ public class AdherentRepository : IAdherentRepository
     public void AddAdherent(Adherent adherent)
     {
         _db.Adherents.Add(adherent);
-    }
-
-    public void UpdateAdherent(Adherent adherent)
-    {
-        _db.Adherents.Update(adherent);
     }
 
     public void RemoveAdherent(Adherent adherent)
