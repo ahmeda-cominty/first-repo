@@ -6,68 +6,83 @@ using Microsoft.EntityFrameworkCore;
 
 public class AuteurController : ControllerBase
 {
-    private DataContext Db;
+    private readonly AuteurService _auteurService;
 
-    public AuteurController()
+    public AuteurController(AuteurService auteurService)
     {
-        Db = new DataContext();
-        Db.Database.EnsureCreated();
+        _auteurService = auteurService;
     }
 
     [HttpGet]
-    public ActionResult<List<AuteurDto>> GetAuteurs()
+    public ActionResult<List<AuteurDto>> RecupererAuteurs()
     {
-        return Ok(Db.Auteurs.Include(a => a.Oeuvres).Select(a => AuteurDto.FromModel(a)).ToList());
+        var auteurs = _auteurService.GetAllAuteurs();
+        return Ok(auteurs.Select(a => AuteurDto.FromModel(a)));
     }
 
     [HttpGet("{id}")]
-    public ActionResult<AuteurDto> GetAuteur(int id)
+    public ActionResult<AuteurDto> RecupererAuteur(int id)
     {
-        var auteur = Db.Auteurs.Include(a => a.Oeuvres).FirstOrDefault(a => a.Id == id);
-        if (auteur == null)
-            return NotFound();
-
-        return Ok(AuteurDto.FromModel(auteur));
+        try
+        {
+            var auteur = _auteurService.GetAuteurById(id);
+            return Ok(AuteurDto.FromModel(auteur));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpPost]
-    public ActionResult<Auteur> AjouterAuteur(Auteur auteur)
+    public ActionResult<AuteurDto> AjouterAuteur(Auteur a)
     {
-        Db.Auteurs.Add(auteur);
-        Db.SaveChanges();
-        return CreatedAtAction(
-                nameof(GetAuteur),
-                new { id = auteur.Id },
-                AuteurDto.FromModel(auteur)
-                );
+        try
+        {
+            var auteur = _auteurService.CreateAuteur(a);
+            return CreatedAtAction(
+                    nameof(RecupererAuteur),
+                    new { id = auteur.Id },
+                    AuteurDto.FromModel(auteur)
+                    );
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Auteur> ModifierAuteur(int id, Auteur a)
+    public ActionResult<AuteurDto> ModifierAuteur(int id, Auteur a)
     {
-        var auteur = Db.Auteurs.FirstOrDefault(a => a.Id == id);
-        if (auteur == null)
-            return NotFound();
-
-        auteur.Nom = a.Nom;
-        auteur.Prenom = a.Prenom;
-        Db.SaveChanges();
-        
-        return Ok(AuteurDto.FromModel(auteur));
+        try
+        {
+            var auteur = _auteurService.UpdateAuteur(id, a);
+            return Ok(AuteurDto.FromModel(auteur));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
-    public ActionResult<Auteur> SupprimerAuteur(int id)
+    public ActionResult<AuteurDto> SupprimerAuteur(int id)
     {
-        var auteur = Db.Auteurs.FirstOrDefault(a => a.Id == id);
-        if (auteur == null)
-            return NotFound();
-
-        Db.Auteurs.Remove(auteur);
-        Db.SaveChanges();
-
-        return NoContent();
+        try
+        {
+            _auteurService.DeleteAuteur(id);
+            return NoContent();
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        
     }
-
-
 }

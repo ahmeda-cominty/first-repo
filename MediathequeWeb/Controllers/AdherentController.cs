@@ -6,78 +6,97 @@ using Microsoft.EntityFrameworkCore;
 
 public class AdherentController : ControllerBase
 {
-    private DataContext Db;
+    private readonly AdherentService _adherentService;
 
-    public AdherentController()
+    public AdherentController(AdherentService adherentService)
     {
-        Db = new DataContext();
-        Db.Database.EnsureCreated();
+        _adherentService = adherentService;
     }
 
     [HttpGet]
-    public ActionResult<List<AdherentDto>> GetAdherent()
+    public ActionResult<List<AdherentDto>> RecupererAdherents()
     {
-        return Ok(Db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre)
-                .Select(a => AdherentDto.FromModel(a)).ToList());
+        var Adherents = _adherentService.GetAllAdherents();
+        return Ok(Adherents.Select(a => AdherentDto.FromModel(a)));
 
     }
 
     [HttpGet("{id}")]
-    public ActionResult<AdherentDto> GetAdherent(int id)
+    public ActionResult<AdherentDto> RecupererAdherent(int id)
     {
-        var adherent = Db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre).FirstOrDefault(a => a.Id == id);
-        if (adherent == null)
-            return NotFound();
-
-        return Ok(AdherentDto.FromModel(adherent));
+        try
+        {
+            var adherent = _adherentService.GetAdherentById(id);
+            return Ok(AdherentDto.FromModel(adherent));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpGet("{id}/reservation")]
-    public ActionResult<List<ReservationDto>> GetReservations(int id)
+    public ActionResult<List<ReservationDto>> RecupererReservations(int id)
     {
-        var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
-        if (adherent == null)
-            return NotFound();
-
-        return Ok(Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).Select(r => ReservationDto.FromModel(r)).ToList());
+        try
+        {
+            var reservations = _adherentService.GetAllReservationsAdherent(id);
+            return Ok(reservations.Select(r => ReservationDto.FromModel(r)));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpPost]
-    public ActionResult<Adherent> AjouterAdherent(Adherent adherent)
+    public ActionResult<AdherentDto> AjouterAdherent(Adherent a)
     {
-        adherent.DateInscription = DateOnly.FromDateTime(DateTime.Now);
-        Db.Adherents.Add(adherent);
-        Db.SaveChanges();
-        return CreatedAtAction(
-                nameof(GetAdherent),
+         try
+        {
+            var adherent = _adherentService.CreateAdherent(a);
+            return CreatedAtAction(
+                nameof(RecupererAdherent),
                 new { id = adherent.Id },
                 AdherentDto.FromModel(adherent)
                 );
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Adherent> ModifierAdherent(int id, Adherent a)
+    public ActionResult<AdherentDto> ModifierAdherent(int id, Adherent a)
     {
-        var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
-        if (adherent == null)
-            return NotFound();
-
-        adherent.Nom = a.Nom;
-        adherent.Prenom = a.Prenom;
-        adherent.Email = a.Email;
-        Db.SaveChanges();
-        return Ok(AdherentDto.FromModel(adherent));
+        try
+        {
+            var adherent = _adherentService.UpdateAdherent(id, a);
+            return Ok(AdherentDto.FromModel(adherent));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
     public ActionResult<AdherentDto> SupprimerAdherent(int id)
     {
-        var adherent = Db.Adherents.FirstOrDefault(a => a.Id == id);
-        if (adherent == null)
-            return NotFound();
-
-        Db.Adherents.Remove(adherent);
-        Db.SaveChanges();
-        return NoContent();
+        try
+        {
+            _adherentService.DeleteAdherent(id);
+            return NoContent();
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 }

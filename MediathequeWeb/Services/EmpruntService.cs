@@ -83,6 +83,10 @@ public class EmpruntService
     public void DeleteEmprunt(int id)
     {
         var emprunt = GetEmpruntById(id);
+        if (emprunt.DateRetourReelle == null)
+        {
+            emprunt.Exemplaire.Status = StatusExemplaire.Disponible;
+        }
         _empruntRepos.RemoveEmprunt(emprunt);
         _empruntRepos.SaveChanges();
     }

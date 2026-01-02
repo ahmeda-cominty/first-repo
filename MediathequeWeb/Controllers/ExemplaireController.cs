@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,33 +7,39 @@ using Microsoft.EntityFrameworkCore;
 
 public class ExemplaireController : ControllerBase
 {
-    private DataContext Db;
+    private readonly ExemplaireService _exemplaireService;
 
-    public ExemplaireController()
+    public ExemplaireController(ExemplaireService exemplaireService)
     {
-        Db = new DataContext();
-        Db.Database.EnsureCreated();
+        _exemplaireService = exemplaireService;
     }
 
     [HttpGet("{id}")]
-    public ActionResult<ExemplaireDto> GetExemplaire(int id)
+    public ActionResult<ExemplaireDto> RecupererExemplaire(int id)
     {
-        var exemplaire = Db.Exemplaires.Include(e => e.Oeuvre).FirstOrDefault(e => e.Id == id);
-        if (exemplaire == null)
-            return NotFound();
-
-        return Ok(ExemplaireDto.FromModel(exemplaire));
+        try
+        {
+            var exemplaire = _exemplaireService.GetExemplaireById(id);
+            return Ok(ExemplaireDto.FromModel(exemplaire));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        
     }
 
     [HttpDelete("{id}")]
-    public ActionResult<Exemplaire> SupprimerExemplaire(int id)
+    public ActionResult<ExemplaireDto> SupprimerExemplaire(int id)
     {
-        var exemplaire = Db.Exemplaires.FirstOrDefault(e => e.Id == id);
-        if (exemplaire == null)
-            return NotFound();
-
-        Db.Exemplaires.Remove(exemplaire);
-        Db.SaveChanges();
-        return NoContent();
+        try
+        {
+            _exemplaireService.DeleteExemplaire(id);
+            return NoContent();
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 }

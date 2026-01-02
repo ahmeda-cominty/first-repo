@@ -1,119 +1,133 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+
 
 [ApiController]
 [Route("api/oeuvre")]
 
 public class OeuvreController : ControllerBase
 {
-    private DataContext Db;
+    private readonly OeuvreService _oeuvreService;
 
-    public OeuvreController()
+    public OeuvreController(OeuvreService oeuvreService)
     {
-        Db = new DataContext();
-        Db.Database.EnsureCreated();
+        _oeuvreService = oeuvreService;
     }
 
     [HttpGet]
-    public ActionResult<List<OeuvreDto>> GetOeuvres()
+    public ActionResult<List<OeuvreDto>> RecupererOeuvres()
     {
-        return Ok(Db.Oeuvres
-         .Include(o => o.Auteur)
-         .Select(o => OeuvreDto.FromModel(o))
-         .ToList());
-
+        var oeuvres = _oeuvreService.GetAllOeuvres();
+        return Ok(oeuvres.Select(o => OeuvreDto.FromModel(o)));
     }
 
     [HttpGet("{id}")]
-    public ActionResult<OeuvreDto> GetOeuvre(int id)
+    public ActionResult<OeuvreDto> RecupererOeuvre(int id)
     {
-        var oeuvre = Db.Oeuvres.Include(o => o.Auteur).FirstOrDefault(o => o.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-
-        return Ok(OeuvreDto.FromModel(oeuvre));
+        try
+        {
+            var oeuvre = _oeuvreService.GetOeuvreById(id);
+            return Ok(OeuvreDto.FromModel(oeuvre));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpGet("{id}/exemplaire")]
-    public ActionResult<List<ExemplaireDto>> GetExemplaires(int id)
+    public ActionResult<List<ExemplaireDto>> RecupererExemplaires(int id)
     {
-        var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-
-        return Ok(Db.Exemplaires.Include(e => e.Oeuvre).Where(e => e.OeuvreId == oeuvre.Id).Select(e => ExemplaireDto.FromModel(e)).ToList());
+        try
+        {
+            var exemplaires = _oeuvreService.GetAllExemplairesOeuvre(id);
+            return Ok(exemplaires.Select(e => ExemplaireDto.FromModel(e)));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpGet("{id}/reservation")]
-    public ActionResult<List<ReservationDto>> GetReservations(int id)
+    public ActionResult<List<ReservationDto>> RecupererReservations(int id)
     {
-        var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-
-        return Ok(Db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.OeuvreId == id).Select(r => ReservationDto.FromModel(r)).ToList());
+        try
+        {
+            var reservations = _oeuvreService.GetAllReservationsOeuvre(id);
+            return Ok(reservations.Select(r => ReservationDto.FromModel(r)));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
     [HttpPost]
-    public ActionResult<Oeuvre> AjouterOeuvre(Oeuvre oeuvre)
+    public ActionResult<OeuvreDto> AjouterOeuvre(Oeuvre o)
     {
-        var auteur = Db.Auteurs.FirstOrDefault(a => a.Id == oeuvre.AuteurId);
-        if (auteur == null)
-            return NotFound();
-
-        Db.Oeuvres.Add(oeuvre);
-        Db.SaveChanges();
-        return CreatedAtAction(
-                nameof(GetOeuvre),
-                new { id = oeuvre.Id },
-                OeuvreDto.FromModel(oeuvre)
-                );
+        try
+        {
+            var oeuvre = _oeuvreService.CreateOeuvre(o);
+            return CreatedAtAction(
+                    nameof(RecupererOeuvre),
+                    new { id = oeuvre.Id },
+                    OeuvreDto.FromModel(oeuvre)
+                    );
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPost("{id}/exemplaire")]
-    public ActionResult<Exemplaire> AjouterExemplaire(int id)
+    public ActionResult<ExemplaireDto> AjouterExemplaire(int id)
     {
-        var oeuvre = Db.Oeuvres.FirstOrDefault(o => o.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-      
-        var exemplaire = new Exemplaire { OeuvreId = oeuvre.Id, Status = StatusExemplaire.Disponible };
-        Db.Exemplaires.Add(exemplaire);
-        Db.SaveChanges();
-        return CreatedAtAction(
-                nameof(GetExemplaires),
-                new { id = exemplaire.Id },
-                ExemplaireDto.FromModel(exemplaire)
-                );
+        try
+        {
+            var exemplaire = _oeuvreService.CreateExemplaire(id);
+            return CreatedAtAction(
+                    nameof(RecupererExemplaires),
+                    new { id = exemplaire.Id },
+                    ExemplaireDto.FromModel(exemplaire)
+                    );
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Oeuvre> ModifierOeuvre(int id, Oeuvre o)
+    public ActionResult<OeuvreDto> ModifierOeuvre(int id, Oeuvre o)
     {
-        var auteur = Db.Auteurs.FirstOrDefault(a => a.Id == o.AuteurId);
-        if (auteur == null)
-            return NotFound();
-       
-        var oeuvre = Db.Oeuvres.FirstOrDefault(oeuv => oeuv.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-
-        oeuvre.Titre = o.Titre;
-        oeuvre.Type = o.Type;
-        oeuvre.AuteurId = o.AuteurId;
-        Db.SaveChanges();
-        return Ok(OeuvreDto.FromModel(oeuvre));
+        try
+        {
+            var oeuvre = _oeuvreService.UpdateOeuvre(id, o);
+            return Ok(OeuvreDto.FromModel(oeuvre));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
-    public ActionResult<Oeuvre> SupprimerOeuvre(int id)
+    public ActionResult<OeuvreDto> SupprimerOeuvre(int id)
     {
-        var oeuvre = Db.Oeuvres.FirstOrDefault(o => o.Id == id);
-        if (oeuvre == null)
-            return NotFound();
-
-        Db.Oeuvres.Remove(oeuvre);
-        Db.SaveChanges();
-        return NoContent();
+        try
+        {
+            _oeuvreService.DeleteOeuvre(id);
+            return NoContent();
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 }

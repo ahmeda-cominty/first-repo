@@ -13,7 +13,7 @@ public class ReservationService
         _oeuvreRepos = oeuvreRepos;
     }
 
-    public IEnumerable<Reservation> GetReservations()
+    public IEnumerable<Reservation> GetAllReservations()
     {
         return _reservationRepos.GetReservations();
     }
@@ -47,10 +47,10 @@ public class ReservationService
             throw new DomainValidationException("Réservation impossible : un exemplaire est disponible immédiatement");
         }
 
-        var r = adherent.Reservations.FirstOrDefault(r => r.OeuvreId == oeuvreId);
+        var r = adherent.Reservations.FirstOrDefault(r => r.OeuvreId == oeuvreId &&  r.Status == StatusReservation.Active);
         if (r != null)
         {
-            throw new NotFoundException($"Cet Oeuvre est déjà réservée");
+            throw new DomainValidationException("Cette oeuvre est déjà réservée par cet adhérent");
         }
 
         var reservation = new Reservation

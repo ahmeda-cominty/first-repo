@@ -11,7 +11,7 @@ public class AdherentRepository : IAdherentRepository
 
     public IEnumerable<Adherent> GetAdherents()
     {
-        return _db.Adherents.Include(a => a.Emprunts).ToList();
+        return _db.Adherents.Include(a => a.Emprunts).ThenInclude(e => e.Oeuvre).ToList();
     }
 
     public Adherent GetAdherentWithReservationsAndEmprunts(int id)

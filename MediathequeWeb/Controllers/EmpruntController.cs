@@ -6,103 +6,86 @@ using Microsoft.EntityFrameworkCore;
 
 public class EmpruntController : ControllerBase
 {
-    private DataContext Db;
+    private readonly EmpruntService _empruntService;
 
-    public EmpruntController()
+    public EmpruntController(EmpruntService empruntService)
     {
-        Db = new DataContext();
-        Db.Database.EnsureCreated();
+        _empruntService = empruntService;
     }
 
     [HttpGet]
-    public ActionResult<List<EmpruntDto>> GetEmprunts()
+    public ActionResult<List<EmpruntDto>> RecupererEmprunts()
     {
-        return Ok(Db.Emprunts.Include(e => e.Adherent).Include(e => e.Exemplaire).Include(e => e.Oeuvre).Select(e => EmpruntDto.FromModel(e)).ToList());
+        var emprunts = _empruntService.GetAllEmprunts();
+        return Ok(emprunts.Select(e => EmpruntDto.FromModel(e)));
     }
 
     [HttpGet("{id}")]
-    public ActionResult<EmpruntDto> GetEmprunt(int id)
+    public ActionResult<EmpruntDto> RecupererEmprunt(int id)
     {
-        var emprunt = Db.Emprunts.Include(e => e.Adherent).Include(e => e.Exemplaire).Include(e => e.Oeuvre).FirstOrDefault(e => e.Id == id);
-        if (emprunt == null)
-            return NotFound();
-
-        return Ok(EmpruntDto.FromModel(emprunt));
+        try
+        {
+            var emprunt = _empruntService.GetEmpruntById(id);
+            return Ok(EmpruntDto.FromModel(emprunt));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        
+        
     }
 
     [HttpPost]
-    public ActionResult<Emprunt> AjouterEmprunt(EmpruntCreateDto dto)
+    public ActionResult<EmpruntDto> AjouterEmprunt(EmpruntCreateDto dto)
     {
-        int adherentId = dto.AdherentId;
-        int oeuvreId = dto.OeuvreId;
-
-        var adherent = Db.Adherents.Include(a => a.Reservations).FirstOrDefault(a => a.Id == adherentId);
-        var oeuvre = Db.Oeuvres.Include(o => o.Exemplaires).FirstOrDefault(o => o.Id == oeuvreId);
-
-        if (adherent == null || oeuvre == null)
-            return NotFound();
-        if (adherent.Emprunts.Count() >= 10)
-            return NotFound();
-
-        var exemplaire = oeuvre.Exemplaires.FirstOrDefault(e => e.Status == StatusExemplaire.Disponible);
-        if (exemplaire == null)
-            return NotFound();
-
-        var emprunt = new Emprunt
-                {
-                    AdherentId = adherentId,
-                    OeuvreId = oeuvreId,
-                    ExemplaireId = exemplaire.Id,
-                    DateEmprunt = DateOnly.FromDateTime(DateTime.Now.AddDays(0)),
-                    DateRetourPrevue = DateOnly.FromDateTime(DateTime.Now.AddDays(+21)),
-                    DateRetourReelle = null
-
-                };
-        exemplaire.Status = StatusExemplaire.Emprunte;
-
-        var reservation = adherent.Reservations.FirstOrDefault(r => r.OeuvreId == oeuvreId);
-        if (reservation != null)
-            reservation.Status = StatusReservation.Terminee;
-
-        adherent.Emprunts.Add(emprunt);
-        Db.SaveChanges();
-                
-        return CreatedAtAction(
-                nameof(GetEmprunt),
-                new { id = emprunt.Id },
-                EmpruntDto.FromModel(emprunt)
-                );
+        try
+        {
+            var emprunt = _empruntService.CreateEmprunt(dto);
+            return CreatedAtAction(
+                    nameof(RecupererEmprunt),
+                    new { id = emprunt.Id },
+                    EmpruntDto.FromModel(emprunt)
+                    );
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        
     }
 
     [HttpPut("{id}")]
-    public ActionResult<Emprunt> ModifierEmprunt(int id, EmpruntRetourDto dto)
+    public ActionResult<EmpruntDto> ModifierEmprunt(int id, EmpruntRetourDto dto)
     {
-        DateOnly dateRetourRelle = dto.DateRetourReelle;
-        
-        var emprunt = Db.Emprunts.Include(e => e.Exemplaire).FirstOrDefault(e => e.Id == id);
-        if (emprunt == null)
-            return NotFound();
-
-        emprunt.DateRetourReelle = dateRetourRelle;
-        emprunt.Exemplaire.Status = StatusExemplaire.Disponible;
-        Db.SaveChanges();
-        return Ok(EmpruntDto.FromModel(emprunt));
+        try
+        {
+            var emprunt = _empruntService.UpdateEmprunt(id, dto);
+            return Ok(EmpruntDto.FromModel(emprunt));
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (DomainValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
 
     }
 
     [HttpDelete("{id}")]
-    public ActionResult<Emprunt> SupprimerEmprunt(int id)
+    public ActionResult<EmpruntDto> SupprimerEmprunt(int id)
     {
-        var emprunt = Db.Emprunts.Include(e => e.Exemplaire).FirstOrDefault(e => e.Id == id);
-        if (emprunt == null)
-            return NotFound();
-
-        if (emprunt.DateRetourReelle == null)
+       try
         {
-            emprunt.Exemplaire.Status = StatusExemplaire.Disponible;
+            _empruntService.DeleteEmprunt(id);
+            return NoContent();
         }
-        Db.Emprunts.Remove(emprunt);
-        Db.SaveChanges();
-        return NoContent();
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        
     }
 }

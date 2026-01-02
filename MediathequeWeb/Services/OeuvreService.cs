@@ -41,8 +41,10 @@ public class OeuvreService
         return oeuvre;
     }
     
-    public Exemplaire AddExemplaire(Exemplaire exemplaire)
+    public Exemplaire CreateExemplaire(int id)
     {
+        var oeuvre = GetOeuvreById(id);
+        var exemplaire = new Exemplaire { OeuvreId = oeuvre.Id, Status = StatusExemplaire.Disponible };
         _oeuvreRepos.AddExemplaire(exemplaire);
         _oeuvreRepos.SaveChanges();
         return exemplaire;
@@ -50,7 +52,7 @@ public class OeuvreService
 
     public Oeuvre UpdateOeuvre(int id, Oeuvre o)
     {
-        var auteur = _auteurService.GetAuteurById(id);
+        var auteur = _auteurService.GetAuteurById(o.AuteurId);
         var oeuvre = GetOeuvreById(id);
         oeuvre.Titre = o.Titre;
         oeuvre.Type = o.Type;
