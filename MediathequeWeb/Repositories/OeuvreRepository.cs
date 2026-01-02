@@ -14,14 +14,14 @@ public class OeuvreRepository : IOeuvreRepository
         return _db.Oeuvres.Include(o => o.Auteur).ToList();
     }
     
-    public IEnumerable<Exemplaire> GetExemplaires(int id)
+    public IEnumerable<Exemplaire> GetExemplaires(Oeuvre oeuvre)
     {
-        return _db.Exemplaires.Include(e => e.Oeuvre).Where(e => e.OeuvreId == id).ToList();
+        return _db.Exemplaires.Include(e => e.Oeuvre).Where(e => e.OeuvreId == oeuvre.Id).ToList();
     }
     
-    public IEnumerable<Reservation> GetReservations(int id)
+    public IEnumerable<Reservation> GetReservations(Oeuvre oeuvre)
     {
-        return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.OeuvreId == id).ToList();
+        return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.OeuvreId == oeuvre.Id).ToList();
     }
 
     public Oeuvre? GetOeuvreWithExemplaires(int id)

@@ -88,7 +88,7 @@ public class OeuvreController : ControllerBase
         {
             var exemplaire = _oeuvreService.CreateExemplaire(id);
             return CreatedAtAction(
-                    nameof(RecupererExemplaires),
+                    nameof(ExemplaireController.RecupererExemplaire),
                     new { id = exemplaire.Id },
                     ExemplaireDto.FromModel(exemplaire)
                     );

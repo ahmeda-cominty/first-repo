@@ -14,7 +14,8 @@ public class AdherentService
 
     public IEnumerable<Reservation> GetAllReservationsAdherent(int id)
     {
-        return _adherentRepos.GetReservations(id);
+        var adherent = GetAdherentById(id);
+        return _adherentRepos.GetReservations(adherent);
     }
 
     public Adherent GetAdherentById(int id)

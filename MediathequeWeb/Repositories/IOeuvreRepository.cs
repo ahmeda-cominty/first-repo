@@ -1,8 +1,8 @@
 public interface IOeuvreRepository
 {
     IEnumerable<Oeuvre> GetOeuvres();
-    IEnumerable<Exemplaire> GetExemplaires(int id);
-    IEnumerable<Reservation> GetReservations(int id);
+    IEnumerable<Exemplaire> GetExemplaires(Oeuvre oeuvre);
+    IEnumerable<Reservation> GetReservations(Oeuvre oeuvre);
     Oeuvre? GetOeuvreWithExemplaires(int id);
     Oeuvre? GetOeuvre(int id);
     void AddOeuvre(Oeuvre oeuvre);

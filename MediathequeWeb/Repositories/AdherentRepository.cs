@@ -19,9 +19,9 @@ public class AdherentRepository : IAdherentRepository
         return _db.Adherents.Include(a => a.Reservations).Include(a => a.Emprunts).FirstOrDefault(a => a.Id == id);
     }
 
-    public IEnumerable<Reservation> GetReservations(int id)
+    public IEnumerable<Reservation> GetReservations(Adherent adherent)
     {
-        return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == id).ToList();
+        return _db.Reservations.Include(r => r.Adherent).Include(r => r.Oeuvre).Where(r => r.AdherentId == adherent.Id).ToList();
     }
 
     public Adherent GetAdherent(int id)

@@ -16,12 +16,14 @@ public class OeuvreService
     
     public IEnumerable<Exemplaire> GetAllExemplairesOeuvre(int id)
     {
-        return _oeuvreRepos.GetExemplaires(id);
+        var oeuvre = GetOeuvreById(id);
+        return _oeuvreRepos.GetExemplaires(oeuvre);
     }
     
     public IEnumerable<Reservation> GetAllReservationsOeuvre(int id)
     {
-        return _oeuvreRepos.GetReservations(id);
+        var oeuvre = GetOeuvreById(id);
+        return _oeuvreRepos.GetReservations(oeuvre);
     }
     
     public Oeuvre GetOeuvreById(int id)
