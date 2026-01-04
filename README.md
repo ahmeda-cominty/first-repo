@@ -74,8 +74,8 @@ int OeuvreId — identifiant de l’œuvre réservée.
 
 # Diagramme de Classe (Modèle Métier)
 Ce diagramme représente la structure de nos entités et les relations de navigation entre elles.
-![Diagramme de classe](Images/diagramme_classes.png)
+![Diagramme de classe](./Images/diagramme_classes.png)
 
 # Diagramme de Séquence (Traitement d'un Emprunt)
 Ce schéma détaille le cycle de vie d'une requête de création d'emprunt, illustrant la communication entre le Controller, le Service, le Repository et la persistance.
-![Diagramme de séquence](Images/diagramme_sequence.png)
+![Diagramme de séquence](./Images/diagramme_sequence.png)
