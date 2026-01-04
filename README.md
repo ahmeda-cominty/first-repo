@@ -78,4 +78,5 @@ Ce diagramme représente la structure de nos entités et les relations de naviga
 
 # Diagramme de Séquence (Traitement d'un Emprunt)
 Ce schéma détaille le cycle de vie d'une requête de création d'emprunt, illustrant la communication entre le Controller, le Service, le Repository et la persistance.
+![image alt](https://github.com/ensc-glog/glog-classroom-project-ahmedahadi_mameawandiaye/blob/main/diagramme_sequence.png?raw=true)
 
