@@ -64,19 +64,26 @@ int OeuvreId — identifiant de l’œuvre réservée.
 ## Procédure d'installation
    ```bash
    git clone <url-du-dépôt>
+   cd glog-classroom-project-ahmedahadi_mameawandiaye
    cd MediathequeWeb
    dotnet build
    dotnet ef database update
+
+   #Lancer le service API
    dotnet run
+   #Lancer les tests
+   cd ..
+   cd MediathequeWeb.UnitTests
+   dotnet test
   
 
 # Modélisation UML
 
 # Diagramme de Classe (Modèle Métier)
 Ce diagramme représente la structure de nos entités et les relations de navigation entre elles.
-![digramme classes](https://github.com/ensc-glog/glog-classroom-project-ahmedahadi_mameawandiaye/blob/main/diagramme_classes.png?raw=true)
+![digramme de classes](https://github.com/ensc-glog/glog-classroom-project-ahmedahadi_mameawandiaye/blob/main/diagramme_classes.png?raw=true)
 
 # Diagramme de Séquence (Traitement d'un Emprunt)
 Ce schéma détaille le cycle de vie d'une requête de création d'emprunt, illustrant la communication entre le Controller, le Service, le Repository et la persistance.
-![image alt](https://github.com/ensc-glog/glog-classroom-project-ahmedahadi_mameawandiaye/blob/main/diagramme_sequence.png?raw=true)
+![diagramme de séquence](https://github.com/ensc-glog/glog-classroom-project-ahmedahadi_mameawandiaye/blob/main/diagramme_sequence.png?raw=true)
 
